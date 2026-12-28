@@ -35,11 +35,6 @@
     Fixed a crash in the <code>GroqProvider</code> where the streaming method was receiving 
     multimodal image data it wasn't signature-ready to handle.
   </li>
-  <li>
-    <b>Docker DNS Resolution:</b> 
-    Corrected a <code>Temporary failure in name resolution</code> error by explicitly 
-    configuring public DNS servers in the Docker container to reach Google API endpoints.
-  </li>
 </ol>
 
 <h2>🏗️ Tech Stack</h2>
