@@ -1,4 +1,5 @@
 import os
+import secrets
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from src.services.auth_service import AuthService
@@ -13,10 +14,14 @@ if not JWT_SECRET_KEY:
 
 auth_service: AuthService = AuthService(secret_key=JWT_SECRET_KEY)
 
-# Admin credentials (in-memory, for this task only)
+# Admin credentials. The defaults are for local development only.
 ADMIN_USER_ID = "admin-user"
-ADMIN_USERNAME = "admin"
-ADMIN_PASSWORD = "adminpass"
+ADMIN_USERNAME = os.getenv("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "adminpass")
+
+# Render sets RENDER=true; never expose the default password publicly.
+if os.getenv("RENDER") and ADMIN_PASSWORD in ("", "adminpass"):
+    raise RuntimeError("Set ADMIN_PASSWORD to a private value before deploying")
 
 auth_router: APIRouter = APIRouter(prefix="/api/v1/auth")
 
@@ -57,7 +62,9 @@ async def login_user(payload: LoginRequest) -> TokenResponse:
     Raises:
         HTTPException: 401 if credentials are invalid.
     """
-    if payload.username != ADMIN_USERNAME or payload.password != ADMIN_PASSWORD:
+    username_ok = secrets.compare_digest(payload.username.encode(), ADMIN_USERNAME.encode())
+    password_ok = secrets.compare_digest(payload.password.encode(), ADMIN_PASSWORD.encode())
+    if not (username_ok and password_ok):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     # Generate tokens

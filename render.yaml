@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: gemini-groq-chatbot-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # The Vercel URL, e.g. https://your-app.vercel.app
+      - key: ALLOWED_ORIGINS
+        sync: false

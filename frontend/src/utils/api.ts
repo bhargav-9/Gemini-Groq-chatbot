@@ -1,6 +1,6 @@
-const API_BASE_URL = "http://localhost:8000/api/v1";
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/+$/, "");
 
-export const SERVER_DOWN = "Can't reach the server. Check that the backend is running on port 8000.";
+export const SERVER_DOWN = "Can't reach the server. It may be starting up, so wait a minute and try again.";
 
 export class SessionExpiredError extends Error {}
 
